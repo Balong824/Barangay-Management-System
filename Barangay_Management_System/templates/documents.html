@@ -1,0 +1,788 @@
+
+{% extends "base.html" %}
+
+{% block title %}Document Requests | Barangay Davil-Davilan Management System{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">BARANGAY SERVICES</p>
+        <h1>Document Requests</h1>
+        <p class="muted">Manage, process, and monitor barangay certificates, clearances, and other document requests.</p>
+    </div>
+</div>
+
+<!-- STATISTICS -->
+
+<div class="document-stats">
+
+    <div class="document-stat-card">
+        <div class="document-stat-icon total-icon">▤</div>
+        <div>
+            <p>Total Requests</p>
+            <h2>{{ rows|length }}</h2>
+        </div>
+    </div>
+
+    <div class="document-stat-card">
+        <div class="document-stat-icon pending-icon">◷</div>
+        <div>
+            <p>Pending</p>
+            <h2>{{ rows|selectattr('status', 'equalto', 'Pending')|list|length }}</h2>
+        </div>
+    </div>
+
+    <div class="document-stat-card">
+        <div class="document-stat-icon processing-icon">◉</div>
+        <div>
+            <p>Processing</p>
+            <h2>{{ rows|selectattr('status', 'equalto', 'Processing')|list|length }}</h2>
+        </div>
+    </div>
+
+    <div class="document-stat-card">
+        <div class="document-stat-icon released-icon">✓</div>
+        <div>
+            <p>Released</p>
+            <h2>{{ rows|selectattr('status', 'equalto', 'Released')|list|length }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<!-- NEW DOCUMENT REQUEST -->
+
+<section class="panel document-form-panel">
+
+    <div class="document-section-heading">
+        <div>
+            <p class="eyebrow">NEW TRANSACTION</p>
+            <h2>Create Document Request</h2>
+            <p class="muted">Select a registered resident and provide the required document information.</p>
+        </div>
+
+        <div class="document-heading-icon">＋</div>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('document_add') }}"
+          class="document-request-form">
+
+        <div class="document-form-grid">
+
+            <div>
+                <label for="resident_id">Select Resident *</label>
+
+                <select name="resident_id" id="resident_id" required>
+                    <option value="">Select resident</option>
+
+                    {% for p in people %}
+                    <option value="{{ p.id }}">
+                        {{ p.last_name }}, {{ p.first_name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div>
+                <label for="document_type">Document Type *</label>
+
+                <select name="document_type" id="document_type" required>
+                    <option value="">Select document type</option>
+
+                    {% for d in [
+                        'Barangay Clearance',
+                        'Certificate of Residency',
+                        'Certificate of Indigency',
+                        'Business Clearance',
+                        'Good Moral Certificate',
+                        'Other'
+                    ] %}
+                    <option value="{{ d }}">{{ d }}</option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="document-purpose">
+                <label for="purpose">Purpose of Request</label>
+
+                <input
+                    type="text"
+                    id="purpose"
+                    name="purpose"
+                    placeholder="e.g. Employment, school, business"
+                    maxlength="250">
+            </div>
+
+        </div>
+
+        <div class="document-form-actions">
+            <button type="submit" class="btn primary">
+                + Add Document Request
+            </button>
+        </div>
+
+    </form>
+
+</section>
+
+<!-- ALL DOCUMENT REQUESTS -->
+
+<section class="panel document-records-panel">
+
+    <div class="document-records-heading">
+
+        <div>
+            <p class="eyebrow">RECORD MANAGEMENT</p>
+            <h2>All Document Requests</h2>
+            <p class="muted">Review document transactions and update their processing status.</p>
+        </div>
+
+        <span class="document-record-count">
+            {{ rows|length }} Records
+        </span>
+
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+
+    <div class="document-toolbar">
+
+        <div class="document-search">
+            <span>⌕</span>
+
+            <input
+                type="search"
+                id="documentSearch"
+                placeholder="Search resident or document..."
+                oninput="filterDocuments()">
+        </div>
+
+        <select id="documentStatusFilter" onchange="filterDocuments()">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Processing">Processing</option>
+            <option value="Approved">Approved</option>
+            <option value="Released">Released</option>
+            <option value="Rejected">Rejected</option>
+        </select>
+
+    </div>
+
+    <!-- TABLE -->
+
+    <div class="table-wrap">
+
+        <table id="documentTable">
+
+            <thead>
+                <tr>
+                    <th>RESIDENT</th>
+                    <th>DOCUMENT TYPE</th>
+                    <th>PURPOSE</th>
+                    <th>DATE REQUESTED</th>
+                    <th>STATUS</th>
+                    <th>UPDATE REQUEST</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for r in rows %}
+
+                <tr class="document-row">
+
+                    <!-- RESIDENT -->
+
+                    <td>
+                        <div class="document-resident">
+
+                            <div class="document-avatar">
+                                {{ r.first_name[0]|upper if r.first_name else 'R' }}
+                            </div>
+
+                            <div>
+                                <b>{{ r.first_name }} {{ r.last_name }}</b>
+                                <small>Resident ID: {{ r.id }}</small>
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <!-- DOCUMENT -->
+
+                    <td>
+                        <b class="document-name">{{ r.document_type }}</b>
+                    </td>
+
+                    <!-- PURPOSE -->
+
+                    <td>
+                        {{ r.purpose or '—' }}
+                    </td>
+
+                    <!-- DATE -->
+
+                    <td class="document-date">
+                        {{ r.requested_at }}
+                    </td>
+
+                    <!-- STATUS -->
+
+                    <td>
+                        <span class="document-status status-{{ (r.status or 'Pending')|lower|replace(' ', '-') }}">
+                            {{ r.status or 'Pending' }}
+                        </span>
+                    </td>
+
+                    <!-- UPDATE -->
+
+                    <td>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('document_update', did=r.id) }}"
+                            class="document-update-form">
+
+                            <label>Status</label>
+
+                            <select name="status" required>
+                                {% for s in ['Pending', 'Processing', 'Approved', 'Released', 'Rejected'] %}
+                                <option value="{{ s }}"
+                                    {% if r.status == s %}selected{% endif %}>
+                                    {{ s }}
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                            <label>Remarks</label>
+
+                            <input
+                                type="text"
+                                name="remarks"
+                                placeholder="Enter remarks"
+                                value="{{ r.remarks or '' }}"
+                                maxlength="500">
+
+                            <button type="submit" class="btn small dark">
+                                Save Changes
+                            </button>
+
+                            {% if r.status in ['Approved', 'Released'] %}
+
+                            <a
+                                class="btn small outline pdf-button"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                href="{{ url_for('document_print', did=r.id) }}">
+
+                                ↓ Generate PDF
+
+                            </a>
+
+                            {% endif %}
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="empty">
+
+                        <div class="document-empty">
+                            <span>📄</span>
+                            <h3>No Document Requests</h3>
+                            <p>There are currently no recorded document transactions.</p>
+                        </div>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+                <tr id="documentNoResults" style="display:none;">
+                    <td colspan="6" class="empty">
+                        No matching document requests found.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- PAGE STYLES -->
+
+<style>
+
+/* STATISTICS */
+
+.document-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.document-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: white;
+    padding: 19px;
+    border: 1px solid #eee8eb;
+    border-radius: 12px;
+}
+
+.document-stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 11px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.total-icon {
+    background: #f0e5ea;
+    color: #461421;
+}
+
+.pending-icon {
+    background: #fff1d7;
+    color: #a9761b;
+}
+
+.processing-icon {
+    background: #e8effb;
+    color: #376ca5;
+}
+
+.released-icon {
+    background: #e4f5e9;
+    color: #287c49;
+}
+
+.document-stat-card p {
+    margin: 0 0 5px;
+    color: #888;
+    font-size: 12px;
+}
+
+.document-stat-card h2 {
+    margin: 0;
+    color: #461421;
+    font-size: 25px;
+}
+
+/* FORM PANEL */
+
+.document-form-panel,
+.document-records-panel {
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.document-section-heading,
+.document-records-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.document-section-heading h2,
+.document-records-heading h2 {
+    margin: 5px 0;
+    color: #461421;
+    font-size: 19px;
+}
+
+.document-section-heading p,
+.document-records-heading p {
+    margin: 0;
+}
+
+.document-heading-icon {
+    width: 42px;
+    height: 42px;
+    background: #f0e5ea;
+    color: #461421;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 23px;
+}
+
+/* REQUEST FORM */
+
+.document-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.document-form-grid label,
+.document-update-form label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #51464b;
+    margin-bottom: 8px;
+}
+
+.document-form-grid input,
+.document-form-grid select {
+    width: 100%;
+}
+
+.document-purpose {
+    grid-column: 1 / -1;
+}
+
+.document-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+}
+
+/* RECORDS */
+
+.document-record-count {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #f2e8ec;
+    color: #461421;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.document-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.document-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    max-width: 420px;
+    border: 1px solid #e8e1e5;
+    border-radius: 8px;
+    padding: 0 12px;
+    background: white;
+}
+
+.document-search span {
+    color: #888;
+    font-size: 22px;
+}
+
+.document-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    padding: 11px 0;
+}
+
+.document-toolbar select {
+    max-width: 190px;
+}
+
+/* TABLE */
+
+#documentTable {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+#documentTable th {
+    background: #f8f5f6;
+    color: #76666d;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: .7px;
+    padding: 14px;
+    white-space: nowrap;
+}
+
+#documentTable td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #eee8eb;
+    vertical-align: top;
+    font-size: 12px;
+}
+
+#documentTable tbody tr:hover {
+    background: #fdfbfc;
+}
+
+.document-resident {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 150px;
+}
+
+.document-avatar {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    background: #f0e5ea;
+    color: #461421;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.document-resident b {
+    color: #461421;
+    display: block;
+    font-size: 12px;
+}
+
+.document-resident small {
+    color: #999;
+    display: block;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.document-name {
+    color: #461421;
+}
+
+.document-date {
+    white-space: nowrap;
+    color: #888;
+}
+
+/* STATUS */
+
+.document-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fff1d7;
+    color: #9b6812;
+}
+
+.status-processing {
+    background: #e8effb;
+    color: #326ba5;
+}
+
+.status-approved {
+    background: #e4f4e9;
+    color: #287b47;
+}
+
+.status-released {
+    background: #e3f4e9;
+    color: #217346;
+}
+
+.status-rejected {
+    background: #fce8e8;
+    color: #ae3c3c;
+}
+
+/* UPDATE FORM */
+
+.document-update-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 165px;
+}
+
+.document-update-form input,
+.document-update-form select {
+    width: 100%;
+    padding: 9px;
+    font-size: 12px;
+}
+
+.document-update-form button,
+.pdf-button {
+    text-align: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.pdf-button {
+    white-space: nowrap;
+}
+
+/* EMPTY STATE */
+
+.document-empty {
+    padding: 30px 10px;
+    text-align: center;
+}
+
+.document-empty span {
+    font-size: 35px;
+}
+
+.document-empty h3 {
+    color: #461421;
+    margin: 10px 0 5px;
+}
+
+.document-empty p {
+    color: #999;
+    margin: 0;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1000px) {
+    .document-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .document-form-panel,
+    .document-records-panel {
+        padding: 16px;
+    }
+
+    .document-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .document-purpose {
+        grid-column: auto;
+    }
+
+    .document-stats {
+        gap: 10px;
+    }
+
+    .document-stat-card {
+        padding: 13px;
+        gap: 9px;
+    }
+
+    .document-stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+    }
+
+    .document-stat-card h2 {
+        font-size: 21px;
+    }
+
+    .document-stat-card p {
+        font-size: 10px;
+    }
+
+    .document-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .document-search {
+        max-width: none;
+    }
+
+    .document-toolbar select {
+        max-width: none;
+        width: 100%;
+    }
+
+    .document-form-actions button {
+        width: 100%;
+    }
+
+    .document-records-heading {
+        align-items: flex-start;
+    }
+}
+
+</style>
+
+<!-- SEARCH AND FILTER SCRIPT -->
+
+<script>
+
+function filterDocuments() {
+
+    const searchValue = document
+        .getElementById('documentSearch')
+        .value.toLowerCase();
+
+    const selectedStatus = document
+        .getElementById('documentStatusFilter')
+        .value.toLowerCase();
+
+    const rows = document.querySelectorAll('.document-row');
+
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+
+        const rowText = row.innerText.toLowerCase();
+
+        const statusBadge = row.querySelector('.document-status');
+
+        const rowStatus = statusBadge
+            ? statusBadge.innerText.trim().toLowerCase()
+            : '';
+
+        const matchesSearch = rowText.includes(searchValue);
+
+        const matchesStatus =
+            selectedStatus === '' || rowStatus === selectedStatus;
+
+        if (matchesSearch && matchesStatus) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+
+    });
+
+    const noResults = document.getElementById('documentNoResults');
+
+    noResults.style.display =
+        visibleCount === 0 && rows.length > 0 ? '' : 'none';
+}
+
+</script>
+
+{% endblock %}

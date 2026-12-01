@@ -1,0 +1,248 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | Barangay Management System{% endblock %}
+
+{% block auth_content %}
+
+<style>
+    .login-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 25px;
+        background:
+            linear-gradient(135deg, rgba(70,20,33,.96), rgba(103,36,56,.94));
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 430px;
+        background: #fff;
+        padding: 42px 38px;
+        border-radius: 20px;
+        box-shadow: 0 20px 55px rgba(0,0,0,.22);
+        text-align: center;
+        animation: slideUp .5s ease;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-seal {
+        width: 82px;
+        height: 82px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #461421;
+        color: #fff;
+        border: 5px solid #e8b9c5;
+        font-size: 34px;
+        font-weight: 800;
+        box-shadow: 0 5px 15px rgba(70,20,33,.2);
+    }
+
+    .login-card h1 {
+        color: #461421;
+        font-size: 25px;
+        margin: 0 0 8px;
+        font-weight: 800;
+    }
+
+    .login-subtitle {
+        color: #777;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+
+    .login-form {
+        text-align: left;
+    }
+
+    .login-form label {
+        display: block;
+        color: #461421;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 17px 0 8px;
+    }
+
+    .login-input {
+        width: 100%;
+        height: 48px;
+        padding: 0 14px;
+        border: 1px solid #e2d9dc;
+        border-radius: 9px;
+        background: #faf9fa;
+        font-size: 14px;
+        outline: none;
+        transition: .2s;
+        box-sizing: border-box;
+    }
+
+    .login-input:focus {
+        border-color: #461421;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(70,20,33,.09);
+    }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+    .password-wrapper .login-input {
+        padding-right: 75px;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: #672438;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .login-submit {
+        width: 100%;
+        height: 49px;
+        margin-top: 27px;
+        border: none;
+        border-radius: 9px;
+        background: #461421;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .login-submit:hover {
+        background: #672438;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(70,20,33,.2);
+    }
+
+    .login-note {
+        margin-top: 22px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #f8f1f3;
+        color: #76505a;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .login-note strong {
+        color: #461421;
+    }
+
+    .login-footer {
+        margin-top: 25px;
+        color: #999;
+        font-size: 11px;
+    }
+
+    @media (max-width: 480px) {
+        .login-card {
+            padding: 32px 23px;
+        }
+
+        .login-card h1 {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="login-page">
+    <form method="POST" class="login-card">
+
+        <div class="login-seal">B</div>
+
+        <h1>Barangay Management</h1>
+        <p class="login-subtitle">
+            Welcome! Please sign in to your office account.
+        </p>
+
+        <div class="login-form">
+
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                class="login-input"
+                placeholder="Enter your username"
+                autocomplete="username"
+                required
+                autofocus
+            >
+
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="login-input"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword()"
+                    id="togglePassword"
+                >
+                    Show
+                </button>
+            </div>
+
+            <button type="submit" class="login-submit">
+                Sign In →
+            </button>
+
+        </div>
+
+        <div class="login-note">
+            <strong>Default Administrator Account</strong><br>
+            Username: <b>admin</b><br>
+            Password: <b>admin123</b>
+        </div>
+
+        <div class="login-footer">
+            Barangay Management System<br>
+            Authorized Personnel Only
+        </div>
+
+    </form>
+</div>
+
+<script>
+    function togglePassword() {
+        const password = document.getElementById("password");
+        const toggle = document.getElementById("togglePassword");
+
+        if (password.type === "password") {
+            password.type = "text";
+            toggle.textContent = "Hide";
+        } else {
+            password.type = "password";
+            toggle.textContent = "Show";
+        }
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,450 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Resident' if person else 'Add Resident' }} | Barangay System{% endblock %}
+
+{% block content %}
+
+<style>
+    .resident-form-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding-bottom: 30px;
+    }
+
+    .resident-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .resident-heading .eyebrow {
+        color: #8b5262;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        margin-bottom: 7px;
+    }
+
+    .resident-heading h1 {
+        color: #461421;
+        font-size: 28px;
+        margin: 0 0 7px;
+    }
+
+    .resident-heading .muted {
+        color: #888;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .resident-panel {
+        background: #fff;
+        border: 1px solid #eee5e8;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(70,20,33,.05);
+    }
+
+    .resident-panel-header {
+        padding: 22px 28px;
+        background: #faf6f7;
+        border-bottom: 1px solid #eee5e8;
+    }
+
+    .resident-panel-header h2 {
+        color: #461421;
+        font-size: 17px;
+        margin: 0 0 5px;
+    }
+
+    .resident-panel-header p {
+        color: #888;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .resident-panel-body {
+        padding: 28px;
+    }
+
+    .resident-section {
+        margin-bottom: 30px;
+    }
+
+    .resident-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #461421;
+        font-size: 15px;
+        font-weight: 800;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #f0e8eb;
+    }
+
+    .section-number {
+        width: 27px;
+        height: 27px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #f5e8ec;
+        color: #461421;
+        font-size: 12px;
+    }
+
+    .resident-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .resident-field {
+        min-width: 0;
+    }
+
+    .resident-field.wide {
+        grid-column: 1 / -1;
+    }
+
+    .resident-field label {
+        display: block;
+        color: #49363c;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .required {
+        color: #b4233c;
+    }
+
+    .resident-field input,
+    .resident-field select,
+    .resident-field textarea {
+        width: 100%;
+        min-height: 45px;
+        padding: 11px 13px;
+        border: 1px solid #e3d9dd;
+        border-radius: 8px;
+        background: #fff;
+        color: #333;
+        font-size: 14px;
+        outline: none;
+        box-sizing: border-box;
+        transition: .2s;
+    }
+
+    .resident-field textarea {
+        resize: vertical;
+        min-height: 95px;
+    }
+
+    .resident-field input:focus,
+    .resident-field select:focus,
+    .resident-field textarea:focus {
+        border-color: #672438;
+        box-shadow: 0 0 0 3px rgba(70,20,33,.08);
+    }
+
+    .resident-field input::placeholder,
+    .resident-field textarea::placeholder {
+        color: #aaa;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        padding-top: 25px;
+        margin-top: 28px;
+        border-top: 1px solid #f0e8eb;
+    }
+
+    .resident-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        min-height: 43px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .resident-btn.primary {
+        border: 1px solid #461421;
+        background: #461421;
+        color: #fff;
+    }
+
+    .resident-btn.primary:hover {
+        background: #672438;
+        transform: translateY(-1px);
+    }
+
+    .resident-btn.outline {
+        border: 1px solid #d8c8ce;
+        background: #fff;
+        color: #461421;
+    }
+
+    .resident-btn.outline:hover {
+        background: #f8f1f3;
+    }
+
+    @media(max-width: 650px) {
+        .resident-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .resident-heading h1 {
+            font-size: 23px;
+        }
+
+        .resident-panel-body {
+            padding: 20px 16px;
+        }
+
+        .resident-panel-header {
+            padding: 18px;
+        }
+
+        .resident-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .resident-field.wide {
+            grid-column: auto;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .form-actions .resident-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="resident-form-page">
+
+    <div class="resident-heading">
+        <div>
+            <p class="eyebrow">RESIDENT RECORDS</p>
+            <h1>{{ 'Edit Resident' if person else 'Add Resident' }}</h1>
+            <p class="muted">
+                {{ 'Update the resident information below.' if person else 'Register a new resident in the barangay records.' }}
+            </p>
+        </div>
+
+        <a href="{{ url_for('residents') }}" class="resident-btn outline">
+            ← Back to Residents
+        </a>
+    </div>
+
+    <form method="POST" class="resident-panel">
+
+        <div class="resident-panel-header">
+            <h2>Resident Information</h2>
+            <p>Fields marked with <span class="required">*</span> are required.</p>
+        </div>
+
+        <div class="resident-panel-body">
+
+            <!-- Household Information -->
+            <div class="resident-section">
+                <div class="section-title">
+                    <span class="section-number">01</span>
+                    Household Information
+                </div>
+
+                <div class="resident-grid">
+                    <div class="resident-field">
+                        <label for="household_no">Household Number</label>
+                        <input
+                            type="text"
+                            id="household_no"
+                            name="household_no"
+                            placeholder="Enter household number"
+                            value="{{ person.household_no if person else '' }}"
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personal Information -->
+            <div class="resident-section">
+                <div class="section-title">
+                    <span class="section-number">02</span>
+                    Personal Information
+                </div>
+
+                <div class="resident-grid">
+
+                    <div class="resident-field">
+                        <label for="first_name">First Name <span class="required">*</span></label>
+                        <input
+                            type="text"
+                            id="first_name"
+                            name="first_name"
+                            placeholder="Enter first name"
+                            value="{{ person.first_name if person else '' }}"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="resident-field">
+                        <label for="middle_name">Middle Name</label>
+                        <input
+                            type="text"
+                            id="middle_name"
+                            name="middle_name"
+                            placeholder="Enter middle name"
+                            value="{{ person.middle_name if person else '' }}"
+                            maxlength="100"
+                        >
+                    </div>
+
+                    <div class="resident-field">
+                        <label for="last_name">Last Name <span class="required">*</span></label>
+                        <input
+                            type="text"
+                            id="last_name"
+                            name="last_name"
+                            placeholder="Enter last name"
+                            value="{{ person.last_name if person else '' }}"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="resident-field">
+                        <label for="birthdate">Birthdate</label>
+                        <input
+                            type="date"
+                            id="birthdate"
+                            name="birthdate"
+                            value="{{ person.birthdate if person else '' }}"
+                        >
+                    </div>
+
+                    <div class="resident-field">
+                        <label for="sex">Sex</label>
+                        <select id="sex" name="sex">
+                            <option value="">Select Sex</option>
+                            {% for v in ['Male', 'Female', 'Prefer not to say'] %}
+                            <option value="{{ v }}" {{ 'selected' if person and person.sex == v else '' }}>
+                                {{ v }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="resident-field">
+                        <label for="civil_status">Civil Status</label>
+                        <select id="civil_status" name="civil_status">
+                            <option value="">Select Civil Status</option>
+                            {% for v in ['Single', 'Married', 'Widowed', 'Separated'] %}
+                            <option value="{{ v }}" {{ 'selected' if person and person.civil_status == v else '' }}>
+                                {{ v }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Contact and Address -->
+            <div class="resident-section">
+                <div class="section-title">
+                    <span class="section-number">03</span>
+                    Contact and Address Information
+                </div>
+
+                <div class="resident-grid">
+
+                    <div class="resident-field">
+                        <label for="contact">Contact Number</label>
+                        <input
+                            type="tel"
+                            id="contact"
+                            name="contact"
+                            placeholder="e.g. 09XXXXXXXXX"
+                            value="{{ person.contact if person else '' }}"
+                            maxlength="20"
+                        >
+                    </div>
+
+                    <div class="resident-field">
+                        <label for="purok">Purok / Sitio</label>
+                        <input
+                            type="text"
+                            id="purok"
+                            name="purok"
+                            placeholder="Enter purok or sitio"
+                            value="{{ person.purok if person else '' }}"
+                        >
+                    </div>
+
+                    <div class="resident-field">
+                        <label for="occupation">Occupation</label>
+                        <input
+                            type="text"
+                            id="occupation"
+                            name="occupation"
+                            placeholder="Enter occupation"
+                            value="{{ person.occupation if person else '' }}"
+                        >
+                    </div>
+
+                    <div class="resident-field wide">
+                        <label for="address">Complete Address</label>
+                        <textarea
+                            id="address"
+                            name="address"
+                            rows="3"
+                            placeholder="House number, street, purok, barangay..."
+                        >{{ person.address if person else '' }}</textarea>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <a href="{{ url_for('residents') }}" class="resident-btn outline">
+                    Cancel
+                </a>
+
+                <button type="submit" class="resident-btn primary">
+                    ✓ {{ 'Update Resident' if person else 'Save Resident' }}
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

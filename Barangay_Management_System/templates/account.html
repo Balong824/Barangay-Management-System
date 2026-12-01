@@ -1,0 +1,280 @@
+
+{% extends "base.html" %}
+
+{% block title %}Account Settings | Barangay System{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">ACCOUNT MANAGEMENT</p>
+        <h1>Account Settings</h1>
+        <p class="muted">Manage your account security and sign-in credentials.</p>
+    </div>
+</div>
+
+<div class="settings-layout">
+
+    <div class="panel password-panel">
+
+        <div class="settings-header">
+            <div class="settings-icon">🔒</div>
+            <div>
+                <h2>Change Password</h2>
+                <p class="muted">Update your password to keep your account secure.</p>
+            </div>
+        </div>
+
+        <form method="POST" id="passwordForm">
+
+            <div class="password-field">
+                <label for="old_password">Current Password</label>
+                <div class="password-input">
+                    <input
+                        type="password"
+                        id="old_password"
+                        name="old_password"
+                        placeholder="Enter your current password"
+                        autocomplete="current-password"
+                        required>
+                    <button type="button" class="toggle-password"
+                        onclick="togglePassword('old_password', this)">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <div class="password-field">
+                <label for="new_password">New Password</label>
+                <div class="password-input">
+                    <input
+                        type="password"
+                        id="new_password"
+                        name="new_password"
+                        placeholder="Enter your new password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required>
+                    <button type="button" class="toggle-password"
+                        onclick="togglePassword('new_password', this)">
+                        Show
+                    </button>
+                </div>
+                <p class="muted">Password must contain at least 8 characters.</p>
+            </div>
+
+            <div class="password-field">
+                <label for="confirm_password">Confirm New Password</label>
+                <div class="password-input">
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Confirm your new password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required>
+                    <button type="button" class="toggle-password"
+                        onclick="togglePassword('confirm_password', this)">
+                        Show
+                    </button>
+                </div>
+                <p id="passwordError" class="password-error" hidden>
+                    New password and confirmation do not match.
+                </p>
+            </div>
+
+            <div class="password-guidelines">
+                <strong>Password Requirements</strong>
+                <ul>
+                    <li>At least 8 characters long</li>
+                    <li>Use a password that is difficult to guess</li>
+                    <li>Do not share your password with anyone</li>
+                </ul>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn primary">
+                    Update Password
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="panel security-panel">
+        <h3>Account Security</h3>
+        <p class="muted">
+            Protect your Barangay Management System account by regularly
+            updating your password.
+        </p>
+
+        <div class="security-tip">
+            <span>🛡️</span>
+            <div>
+                <strong>Keep Your Account Secure</strong>
+                <p class="muted">
+                    Never share your login credentials with unauthorized persons.
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+.settings-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.password-panel,
+.security-panel {
+    padding: 25px;
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.settings-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1e8ed;
+    border-radius: 12px;
+    font-size: 23px;
+}
+
+.settings-header h2 {
+    margin: 0 0 5px;
+}
+
+.settings-header p {
+    margin: 0;
+}
+
+.password-field {
+    margin-bottom: 19px;
+}
+
+.password-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.password-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input input {
+    width: 100%;
+    padding-right: 65px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: #461421;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.password-guidelines {
+    background: #f8f5f6;
+    padding: 15px 18px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.password-guidelines ul {
+    padding-left: 20px;
+    margin-bottom: 0;
+}
+
+.password-guidelines li {
+    margin: 7px 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.password-error {
+    color: #c0392b;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.security-panel h3 {
+    margin-top: 0;
+}
+
+.security-tip {
+    display: flex;
+    gap: 12px;
+    padding: 15px;
+    background: #f8f5f6;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.security-tip span {
+    font-size: 24px;
+}
+
+.security-tip p {
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    .settings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .password-panel,
+    .security-panel {
+        padding: 18px;
+    }
+}
+</style>
+
+<script>
+function togglePassword(id, button) {
+    const input = document.getElementById(id);
+
+    if (input.type === "password") {
+        input.type = "text";
+        button.textContent = "Hide";
+    } else {
+        input.type = "password";
+        button.textContent = "Show";
+    }
+}
+
+document.getElementById("passwordForm").addEventListener("submit", function(event) {
+    const newPassword = document.getElementById("new_password").value;
+    const confirmPassword = document.getElementById("confirm_password").value;
+    const error = document.getElementById("passwordError");
+
+    if (newPassword !== confirmPassword) {
+        event.preventDefault();
+        error.hidden = false;
+    } else {
+        error.hidden = true;
+    }
+});
+</script>
+
+{% endblock %}

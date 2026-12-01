@@ -1,0 +1,817 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Barangay Davil-Davilan Management System{% endblock %}
+
+{% block content %}
+
+<!-- DASHBOARD HEADER -->
+
+<div class="page-heading dashboard-heading">
+    <div>
+        <p class="eyebrow">BARANGAY SANTO ROSARIO SANTO DOMINGO NUEVA ECIJA</p>
+        <h1>Dashboard Overview</h1>
+        <p class="muted">Monitor your barangay operations, residents, and community services.</p>
+    </div>
+
+    <a class="btn primary" href="{{ url_for('resident_form') }}">
+        ＋ Add Resident
+    </a>
+</div>
+
+<!-- STATISTICS CARDS -->
+
+<div class="dashboard-stats">
+
+    <div class="dashboard-stat-card">
+        <div class="dashboard-stat-top">
+            <div class="dashboard-stat-icon residents-icon">♙</div>
+            <span class="stat-label">RESIDENTS</span>
+        </div>
+
+        <div class="dashboard-stat-info">
+            <h2>{{ stats.residents }}</h2>
+            <p>Total Registered Residents</p>
+        </div>
+
+        <a href="{{ url_for('residents') }}" class="stat-link">
+            View resident records →
+        </a>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <div class="dashboard-stat-top">
+            <div class="dashboard-stat-icon documents-icon">▤</div>
+            <span class="stat-label">DOCUMENTS</span>
+        </div>
+
+        <div class="dashboard-stat-info">
+            <h2>{{ stats.requests }}</h2>
+            <p>Total Document Requests</p>
+        </div>
+
+        <a href="{{ url_for('documents') }}" class="stat-link">
+            View document requests →
+        </a>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <div class="dashboard-stat-top">
+            <div class="dashboard-stat-icon pending-icon">◷</div>
+            <span class="stat-label">PENDING</span>
+        </div>
+
+        <div class="dashboard-stat-info">
+            <h2>{{ stats.pending }}</h2>
+            <p>Pending Document Requests</p>
+        </div>
+
+        <a href="{{ url_for('documents') }}" class="stat-link">
+            Process requests →
+        </a>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <div class="dashboard-stat-top">
+            <div class="dashboard-stat-icon complaints-icon">☷</div>
+            <span class="stat-label">COMPLAINTS</span>
+        </div>
+
+        <div class="dashboard-stat-info">
+            <h2>{{ stats.complaints }}</h2>
+            <p>Pending Complaints</p>
+        </div>
+
+        <a href="{{ url_for('complaints') }}" class="stat-link">
+            Review complaints →
+        </a>
+    </div>
+
+</div>
+
+<!-- MAIN DASHBOARD CONTENT -->
+
+<div class="dashboard-main-grid">
+
+    <!-- RECENT DOCUMENT REQUESTS -->
+
+    <section class="panel dashboard-panel">
+
+        <div class="panel-head">
+            <div>
+                <p class="eyebrow">TRANSACTION HISTORY</p>
+                <h2>Recent Document Requests</h2>
+                <p class="muted">Latest resident service transactions.</p>
+            </div>
+
+            <a class="text-link" href="{{ url_for('documents') }}">
+                View All →
+            </a>
+        </div>
+
+        <div class="dashboard-search">
+            <span>⌕</span>
+            <input
+                type="search"
+                id="requestSearch"
+                placeholder="Search resident or document..."
+                oninput="searchRequests()">
+        </div>
+
+        <div class="table-wrap">
+
+            <table id="requestTable">
+
+                <thead>
+                    <tr>
+                        <th>RESIDENT</th>
+                        <th>DOCUMENT TYPE</th>
+                        <th>DATE REQUESTED</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for r in recent %}
+
+                    <tr class="request-row">
+
+                        <td>
+                            <div class="resident-info">
+                                <div class="resident-avatar">
+                                    {{ r.first_name[0]|upper if r.first_name else 'R' }}
+                                </div>
+
+                                <div>
+                                    <b>{{ r.first_name }} {{ r.last_name }}</b>
+                                    <small>Registered Resident</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ r.document_type }}
+                        </td>
+
+                        <td class="request-date">
+                            {{ r.requested_at }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ (r.status or 'Pending')|lower|replace(' ', '-') }}">
+                                {{ r.status or 'Pending' }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4" class="empty">
+                            <div class="dashboard-empty">
+                                <span>📄</span>
+                                <b>No Document Requests Yet</b>
+                                <p>New resident transactions will appear here.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                    <tr id="noRequestsFound" style="display:none;">
+                        <td colspan="4" class="empty">
+                            No matching requests found.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- SYSTEM INFORMATION -->
+
+    <section class="panel system-panel">
+
+        <div class="panel-head">
+            <div>
+                <p class="eyebrow">SYSTEM INFORMATION</p>
+                <h2>Barangay Services</h2>
+            </div>
+        </div>
+
+        <div class="service-item">
+            <div class="service-icon">♙</div>
+            <div>
+                <b>Resident Management</b>
+                <p>Maintain resident profiles and household information.</p>
+            </div>
+        </div>
+
+        <div class="service-item">
+            <div class="service-icon">▤</div>
+            <div>
+                <b>Document Processing</b>
+                <p>Manage barangay certificates and document requests.</p>
+            </div>
+        </div>
+
+        <div class="service-item">
+            <div class="service-icon">☷</div>
+            <div>
+                <b>Community Complaints</b>
+                <p>Record, monitor, and resolve community concerns.</p>
+            </div>
+        </div>
+
+        <div class="system-footer">
+            <span class="system-indicator"></span>
+            Barangay Management System
+            <small>Administrative Services</small>
+        </div>
+
+    </section>
+
+</div>
+
+<!-- QUICK ACCESS -->
+
+<section class="quick-access-section">
+
+    <div class="quick-heading">
+        <div>
+            <p class="eyebrow">SHORTCUTS</p>
+            <h2>Quick Access</h2>
+            <p class="muted">Quickly navigate to frequently used modules.</p>
+        </div>
+    </div>
+
+    <div class="quick-grid">
+
+        <a class="quick-card" href="{{ url_for('residents') }}">
+            <div class="quick-card-icon">♙</div>
+            <div>
+                <b>Resident Records</b>
+                <span>Manage community profiles</span>
+            </div>
+            <span class="quick-arrow">→</span>
+        </a>
+
+        <a class="quick-card" href="{{ url_for('documents') }}">
+            <div class="quick-card-icon">▤</div>
+            <div>
+                <b>Barangay Documents</b>
+                <span>Track certificates and clearances</span>
+            </div>
+            <span class="quick-arrow">→</span>
+        </a>
+
+        <a class="quick-card" href="{{ url_for('complaints') }}">
+            <div class="quick-card-icon">☷</div>
+            <div>
+                <b>Complaints Desk</b>
+                <span>Record and follow up concerns</span>
+            </div>
+            <span class="quick-arrow">→</span>
+        </a>
+
+        <a class="quick-card" href="{{ url_for('account') }}">
+            <div class="quick-card-icon">⚙</div>
+            <div>
+                <b>Account Settings</b>
+                <span>Manage account security</span>
+            </div>
+            <span class="quick-arrow">→</span>
+        </a>
+
+    </div>
+
+</section>
+
+<!-- DASHBOARD STYLES -->
+
+<style>
+
+/* DASHBOARD HEADER */
+
+.dashboard-heading {
+    margin-bottom: 28px;
+}
+
+/* STATISTICS */
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.dashboard-stat-card {
+    background: white;
+    border: 1px solid #eee8eb;
+    border-radius: 13px;
+    padding: 20px;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.dashboard-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(70,20,33,.07);
+}
+
+.dashboard-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.dashboard-stat-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 11px;
+    font-size: 21px;
+}
+
+.residents-icon {
+    background: #f0e3e9;
+    color: #461421;
+}
+
+.documents-icon {
+    background: #e9eafa;
+    color: #6254a5;
+}
+
+.pending-icon {
+    background: #fff1dc;
+    color: #bd791e;
+}
+
+.complaints-icon {
+    background: #fbe7e7;
+    color: #ba4545;
+}
+
+.stat-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #aaa;
+    letter-spacing: 1px;
+}
+
+.dashboard-stat-info {
+    margin-top: 17px;
+}
+
+.dashboard-stat-info h2 {
+    color: #461421;
+    font-size: 30px;
+    margin: 0 0 5px;
+}
+
+.dashboard-stat-info p {
+    color: #888;
+    font-size: 12px;
+    margin: 0;
+}
+
+.stat-link {
+    display: inline-block;
+    color: #461421;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 17px;
+}
+
+/* MAIN GRID */
+
+.dashboard-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 25px;
+}
+
+.dashboard-panel,
+.system-panel {
+    padding: 23px;
+    min-width: 0;
+}
+
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.panel-head h2 {
+    margin: 5px 0;
+    color: #461421;
+    font-size: 18px;
+}
+
+.panel-head p {
+    margin: 0;
+}
+
+.text-link {
+    color: #461421;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* SEARCH */
+
+.dashboard-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #eae3e7;
+    background: #fff;
+    padding: 0 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.dashboard-search span {
+    font-size: 21px;
+    color: #888;
+}
+
+.dashboard-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    padding: 11px 0;
+    font-size: 13px;
+}
+
+/* TABLE */
+
+#requestTable {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+#requestTable th {
+    text-align: left;
+    padding: 13px 10px;
+    background: #f8f5f6;
+    color: #83747b;
+    font-size: 10px;
+    letter-spacing: .7px;
+    white-space: nowrap;
+}
+
+#requestTable td {
+    padding: 14px 10px;
+    border-bottom: 1px solid #eee8eb;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.resident-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 145px;
+}
+
+.resident-avatar {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: #f0e3e9;
+    color: #461421;
+    font-weight: 700;
+}
+
+.resident-info b {
+    display: block;
+    color: #461421;
+    font-size: 12px;
+}
+
+.resident-info small {
+    display: block;
+    color: #999;
+    margin-top: 3px;
+    font-size: 10px;
+}
+
+.request-date {
+    color: #888;
+    white-space: nowrap;
+}
+
+/* STATUS */
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fff1d7;
+    color: #9b6812;
+}
+
+.status-approved {
+    background: #e4f4e9;
+    color: #287b47;
+}
+
+.status-rejected {
+    background: #fce8e8;
+    color: #ae3c3c;
+}
+
+.status-completed {
+    background: #e5effb;
+    color: #326ba5;
+}
+
+.status-under-review {
+    background: #e5effb;
+    color: #326ba5;
+}
+
+/* EMPTY */
+
+.dashboard-empty {
+    padding: 25px 10px;
+    text-align: center;
+}
+
+.dashboard-empty span {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.dashboard-empty b {
+    color: #461421;
+}
+
+.dashboard-empty p {
+    color: #999;
+    font-size: 12px;
+}
+
+/* SYSTEM INFORMATION */
+
+.system-panel {
+    height: fit-content;
+}
+
+.service-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #eee8eb;
+}
+
+.service-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    background: #f3e9ed;
+    color: #461421;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 17px;
+}
+
+.service-item b {
+    color: #461421;
+    font-size: 12px;
+}
+
+.service-item p {
+    color: #999;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 5px 0 0;
+}
+
+.system-footer {
+    margin-top: 20px;
+    padding: 13px;
+    background: #f8f5f6;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #461421;
+}
+
+.system-footer small {
+    display: block;
+    margin-top: 5px;
+    color: #999;
+    font-weight: 400;
+}
+
+.system-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #36a269;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+/* QUICK ACCESS */
+
+.quick-access-section {
+    margin-bottom: 25px;
+}
+
+.quick-heading {
+    margin-bottom: 16px;
+}
+
+.quick-heading h2 {
+    color: #461421;
+    font-size: 20px;
+    margin: 5px 0;
+}
+
+.quick-heading p {
+    margin: 0;
+}
+
+.quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.quick-card {
+    background: white;
+    border: 1px solid #eee8eb;
+    border-radius: 11px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    transition: .2s;
+}
+
+.quick-card:hover {
+    border-color: #d8b8c3;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(70,20,33,.05);
+}
+
+.quick-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #f2e8ec;
+    color: #461421;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.quick-card b {
+    display: block;
+    color: #461421;
+    font-size: 13px;
+}
+
+.quick-card span:not(.quick-arrow) {
+    display: block;
+    color: #999;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.quick-arrow {
+    margin-left: auto;
+    color: #461421;
+    font-size: 18px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1100px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .dashboard-stats {
+        gap: 10px;
+    }
+
+    .dashboard-stat-card {
+        padding: 14px;
+    }
+
+    .dashboard-stat-info h2 {
+        font-size: 24px;
+    }
+
+    .dashboard-stat-info p {
+        font-size: 10px;
+    }
+
+    .dashboard-stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+    }
+
+    .dashboard-panel,
+    .system-panel {
+        padding: 15px;
+    }
+
+    .quick-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-heading {
+        align-items: flex-start;
+    }
+
+    .dashboard-heading .btn {
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .panel-head h2 {
+        font-size: 16px;
+    }
+}
+
+</style>
+
+<!-- SEARCH SCRIPT -->
+
+<script>
+
+function searchRequests() {
+
+    const searchValue = document
+        .getElementById('requestSearch')
+        .value.toLowerCase();
+
+    const rows = document.querySelectorAll('.request-row');
+
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+
+        const matches = row.innerText.toLowerCase().includes(searchValue);
+
+        row.style.display = matches ? '' : 'none';
+
+        if (matches) {
+            visibleCount++;
+        }
+
+    });
+
+    const noResults = document.getElementById('noRequestsFound');
+
+    noResults.style.display =
+        visibleCount === 0 && rows.length > 0 ? '' : 'none';
+}
+
+</script>
+
+{% endblock %}
